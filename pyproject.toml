@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seaofthorium-explorer"
+version = "0.1.0"
+description = "Download and analyse Th-234 ocean data from the Sea of Thorium repository"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Unai Abascal Ruiz" }]
+license = { text = "MIT" }
+dependencies = ["openpyxl", "pandas", "requests"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -20,7 +20,7 @@ def test_download_many_skips_failures(tmp_path, monkeypatch, capsys):
 
     paths = download_many([1, 2, 3], tmp_path, pause=0)
 
-    assert [p.name for p in paths] == ["dataset1.xlsx", "dataset3.xlsx"]
+    assert [p.name for p in paths] == ["dataset_1.xlsx", "dataset_3.xlsx"]
     assert "Skipping dataset 2" in capsys.readouterr().out
 
 

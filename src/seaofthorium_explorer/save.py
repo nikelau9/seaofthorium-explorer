@@ -13,7 +13,7 @@ def save_table(df: pd.DataFrame, path: str | Path) -> Path:
     if path.suffix == ".csv":
         df.to_csv(path, index=False)
     elif path.suffix == ".xlsx":
-        df.to_excel(path, index=False)
+        df.to_excel(path, index=False, engine="openpyxl")
     else:
         raise ValueError(
             f"Unsupported file type '{path.suffix}'. Use .csv or .xlsx"

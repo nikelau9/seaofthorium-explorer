@@ -40,3 +40,16 @@ def download_dataset(
     path.write_bytes(response.content)
     time.sleep(pause)
     return path
+
+
+def download_many(
+    dataset_ids, folder: str | Path = "data/raw", pause: float = 1.0
+) -> list[Path]:
+    """Download several datasets, skipping the ones that fail."""
+    paths = []
+    for dataset_id in dataset_ids:
+        try:
+            paths.append(download_dataset(dataset_id, folder, pause=pause))
+        except SotDownloadError as error:
+            print(f"Skipping dataset {dataset_id}: {error}")
+    return paths

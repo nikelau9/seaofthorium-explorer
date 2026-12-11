@@ -24,6 +24,17 @@ COLUMNS = {
 MISSING = -999
 
 
+def read_metadata(path: str | Path) -> dict:
+    """Read the metadata sheet of one dataset file as a dictionary."""
+    meta = pd.read_excel(path, sheet_name="metadata", header=None, index_col=0)
+    return meta.iloc[:, 0].to_dict()
+
+
+def normalize_ocean(text: object) -> str:
+    """Return the ocean name in lower case, fixing the 'Artic' typo."""
+    return str(text).strip().lower().replace("artic", "arctic")
+
+
 def load_dataset(path: str | Path) -> pd.DataFrame:
     """Read the data sheet of one dataset file, with short column names."""
     path = Path(path)
@@ -32,6 +43,7 @@ def load_dataset(path: str | Path) -> pd.DataFrame:
     df = df.reindex(columns=list(COLUMNS.values()))
     df.insert(0, "dataset_id", int(path.stem.split("_")[1]))
     df["date"] = pd.to_datetime(df[["year", "month", "day"]], errors="coerce")
+    df["ocean"] = normalize_ocean(read_metadata(path).get("Ocean", ""))
     return df
 
 

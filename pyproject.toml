@@ -17,3 +17,7 @@ dev = ["pytest"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+
+[project.scripts]
+sot-download = "seaofthorium_explorer.cli:main"

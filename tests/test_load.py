@@ -2,7 +2,12 @@
 
 import pandas as pd
 
-from seaofthorium_explorer.load import COLUMNS, load_all, load_dataset
+from seaofthorium_explorer.load import (
+    COLUMNS,
+    load_all,
+    load_dataset,
+    normalize_ocean,
+)
 
 
 def make_fake_excel(path, lat, th234):
@@ -24,7 +29,9 @@ def make_fake_excel(path, lat, th234):
             "uncert_total234Th": [0.05, 0.05],
         }
     )
-    metadata = pd.DataFrame({"REFERENCE_USE": ["INFO"], "0001": [None]})
+    metadata = pd.DataFrame(
+        {"REFERENCE_USE": ["INFO", "Ocean"], "0001": [None, "Southern Ocean"]}
+    )
     with pd.ExcelWriter(path) as writer:
         metadata.to_excel(writer, sheet_name="metadata", index=False)
         data.to_excel(writer, sheet_name="data", index=False)
@@ -36,7 +43,12 @@ def test_load_dataset_keeps_and_renames_columns(tmp_path):
 
     df = load_dataset(path)
 
-    assert list(df.columns) == ["dataset_id", *COLUMNS.values(), "date"]
+    assert list(df.columns) == [
+        "dataset_id",
+        *COLUMNS.values(),
+        "date",
+        "ocean",
+    ]
     assert (df["dataset_id"] == 7).all()
     assert str(df.loc[0, "date"].date()) == "2009-01-06"
 
@@ -59,3 +71,18 @@ def test_load_all_stacks_files(tmp_path):
 
     assert len(df) == 4
     assert sorted(df["dataset_id"].unique()) == [1, 2]
+
+
+def test_ocean_comes_from_metadata(tmp_path):
+    path = tmp_path / "dataset_1.xlsx"
+    make_fake_excel(path, lat=-64.9, th234=1.78)
+
+    df = load_dataset(path)
+
+    assert (df["ocean"] == "southern ocean").all()
+
+
+def test_normalize_ocean_fixes_typo():
+    assert normalize_ocean(" Artic Ocean and Pacific Ocean") == (
+        "arctic ocean and pacific ocean"
+    )
